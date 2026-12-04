@@ -2,11 +2,11 @@
 # Аналіз фото, анімацій, стікерів та голосових повідомлень
 # ==========================================================
 import asyncio
+import gc
 import os
 import random
 import re
 import cv2
-import whisper
 import io
 import tempfile
 from PIL import Image
@@ -302,7 +302,14 @@ async def get_teto_response(user_id, text):
     response = await asyncio.to_thread(chat.send_message, text)
     return response.text
 
-model_w = whisper.load_model("base")
+def transcribe_voice(file_path):
+    import whisper
+    model = whisper.load_model("base")
+    try:
+        return model.transcribe(file_path, fp16=False)["text"]
+    finally:
+        del model
+        gc.collect()
 
 @dp.message(F.voice)
 async def handle_voice_message(message: types.Message):
@@ -318,8 +325,7 @@ async def handle_voice_message(message: types.Message):
 
         # РОЗПІЗНАВАННЯ
         loop = asyncio.get_running_loop()
-        result = await loop.run_in_executor(None, lambda: model_w.transcribe(voice_file_path, fp16=False))
-        recognized_text = result["text"]
+        recognized_text = await loop.run_in_executor(None, transcribe_voice, voice_file_path)
 
         if not recognized_text.strip():
             await bot.send_chat_action(message.chat.id, action="typing")

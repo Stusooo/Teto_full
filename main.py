@@ -15,7 +15,7 @@ async def main():
     await set_main_menu(bot)
     asyncio.create_task(random_gif_sender())
     asyncio.create_task(random_message_sender())
-    await dp.start_polling(bot)
+    await dp.start_polling(bot, polling_timeout=20, request_timeout=30)
 
 if __name__ == "__main__":
     asyncio.run(main())
