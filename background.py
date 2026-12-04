@@ -20,6 +20,12 @@ async def random_gif_sender():
 async def send_individual_gif(user_id):
     random_send = random.randint(100, 3600)
     await asyncio.sleep(random_send)
+
+    current_hour = datetime.now().hour
+    if current_hour < 9 or current_hour >= 21:
+        print(f"Зараз {current_hour}:00. Тето спить і не надсилає гіфку юзеру {user_id}")
+        return
+
     try:
         gif_path = random.choice(gif_Teto)
         gif = FSInputFile(gif_path)
@@ -39,6 +45,7 @@ async def send_individual_gif(user_id):
 
     except Exception as e:
         print(f"[-] Не вдалося порадувати гіфкою юзера {user_id}: {e}")
+
 # ==============================================
 # Рандомне повідомлення в рандомний час
 # ==============================================
